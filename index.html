@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172b27">
+<title>בית המדרש | The Beis Midrash</title>
+<style>
+:root {
+  --bg: #f5f2e9;
+  --paper: #fffdf7;
+  --ink: #24352f;
+  --muted: #788078;
+  --green: #315c4b;
+  --gold: #b58b48;
+  --line: #e5dfd1;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+header {
+  background: #172b27;
+  color: #f9f4e8;
+  padding: 30px 20px 25px;
+  text-align: center;
+}
+.hebrew { font-size: 32px; margin-bottom: 7px; }
+header h1 { font-size: 25px; margin: 0; font-weight: normal; }
+header p {
+  font-family: Arial, sans-serif;
+  color: #c7cbbf;
+  font-size: 12px;
+  letter-spacing: 2px;
+  margin: 10px 0 0;
+}
+main { max-width: 720px; margin: auto; padding: 20px 15px 50px; }
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 19px;
+  margin-bottom: 16px;
+}
+.eyebrow {
+  color: var(--gold);
+  font: bold 11px Arial, sans-serif;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+h2 { font-size: 21px; font-weight: normal; margin: 8px 0 14px; }
+h3 { font-size: 17px; font-weight: normal; margin: 0 0 10px; }
+p { line-height: 1.55; }
+.small { font: 13px Arial, sans-serif; color: var(--muted); }
+.tabs { display: flex; gap: 7px; margin-bottom: 15px; }
+.tab {
+  flex: 1; border: 1px solid var(--line); border-radius: 9px;
+  padding: 11px 4px; background: var(--paper); color: var(--ink);
+  font: 13px Arial, sans-serif;
+}
+.tab.active { background: var(--green); color: white; border-color: var(--green); }
+.day-select, input, textarea {
+  width: 100%; padding: 12px; border: 1px solid var(--line);
+  border-radius: 8px; background: white; color: var(--ink);
+  font: 15px Arial, sans-serif;
+}
+label.task {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 14px 0; border-bottom: 1px solid var(--line);
+  font-size: 16px; line-height: 1.4;
+}
+label.task:last-child { border-bottom: 0; }
+input[type="checkbox"] {
+  width: 20px; height: 20px; accent-color: var(--green);
+  flex-shrink: 0; margin: 0;
+}
+.task.done span { color: #92978e; text-decoration: line-through; }
+.progress-track {
+  height: 9px; border-radius: 10px; background: #e9e5db;
+  overflow: hidden; margin: 12px 0 6px;
+}
+.progress-fill { height: 100%; background: var(--green); width: 0%; transition: width .2s; }
+.reflection {
+  background: #f1eee4; border-left: 3px solid var(--gold);
+  padding: 14px; border-radius: 5px; line-height: 1.6;
+}
+textarea { min-height: 90px; resize: vertical; margin: 6px 0 13px; }
+.journal-label { font: 12px Arial, sans-serif; color: var(--muted); }
+button.action {
+  background: var(--green); color: white; border: 0;
+  border-radius: 8px; padding: 12px 17px; font: 14px Arial, sans-serif;
+}
+button.secondary {
+  background: transparent; border: 1px solid var(--line);
+  color: var(--ink); border-radius: 8px; padding: 10px 14px;
+  font: 13px Arial, sans-serif;
+}
+.week-row {
+  display: flex; justify-content: space-between; gap: 10px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+  font: 14px Arial, sans-serif;
+}
+.week-row:last-child { border: 0; }
+footer { text-align: center; color: var(--muted); font: 12px Arial, sans-serif; padding: 15px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hebrew">בית המדרש</div>
+  <h1>The Beis Midrash</h1>
+  <p>LEARN · CONNECT · BECOME</p>
+</header>
+
+<main>
+  <section class="card">
+    <div class="eyebrow">The journey</div>
+    <h2>A little Torah. A little depth. Every day.</h2>
+    <p>Not a race. Not a performance. A place to meet Hashem, meet yourself, and keep growing.</p>
+    <div class="small">Your journey toward a siyum on Maseches Berachos</div>
+    <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div>
+    <div class="small" id="overallText">0 of 75 planned Gemara sessions completed</div>
+    <p class="small" id="countdown"></p>
+  </section>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="daily">Daily</button>
+    <button class="tab" data-tab="weekly">Weekly</button>
+    <button class="tab" data-tab="journal">Journal</button>
+    <button class="tab" data-tab="roadmap">Roadmap</button>
+  </div>
+
+  <section id="daily">
+    <div class="card">
+      <div class="eyebrow">Your learning day</div>
+      <h2 id="dayTitle">Today's learning</h2>
+      <select class="day-select" id="daySelect">
+        <option value="0">Sunday</option>
+        <option value="1">Monday</option>
+        <option value="2">Tuesday</option>
+        <option value="3">Wednesday</option>
+        <option value="4">Thursday</option>
+        <option value="5">Friday</option>
+        <option value="6">Shabbos</option>
+      </select>
+      <p class="small" id="dateLabel"></p>
+    </div>
+
+    <div class="card" id="learningCard">
+      <div class="eyebrow">Today's seder</div>
+      <h2 id="gemaraTitle">Gemara Berachos</h2>
+      <div id="tasks"></div>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">A thought to carry</div>
+      <h2 id="reflectionTitle">A question for the heart</h2>
+      <div class="reflection" id="reflectionText"></div>
+      <p class="small">These are original reflection prompts, not quotations from the sources.</p>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">A little space</div>
+      <h2>What is alive in me today?</h2>
+      <p class="small">Write something down, or simply sit with the question.</p>
+      <textarea id="dailyNote" placeholder="A thought, a feeling, a question..."></textarea>
+      <div class="small" id="saveStatus">Your writing saves automatically on this device.</div>
+    </div>
+  </section>
+
+  <section id="weekly" class="hidden">
+    <div class="card">
+      <div class="eyebrow">The bigger picture</div>
+      <h2>Your weekly rhythm</h2>
+      <p><b>Sunday–Thursday:</b> Gemara, Tanya and Breslov.</p>
+      <p><b>Friday:</b> Parsha — take one idea into Shabbos.</p>
+      <p><b>Shabbos:</b> Reflect, enjoy, and let the learning settle.</p>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Thursday reflection</div>
+      <h2>Connect the dots</h2>
+      <div id="weeklyPrompts"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">A reminder</div>
+      <p>Consistency is beautiful. So is being human. If you miss a day, don't punish yourself or start over. Just return to the next page.</p>
+    </div>
+  </section>
+
+  <section id="journal" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Your private notebook</div>
+      <h2>Journal</h2>
+      <p class="small">Choose a date to revisit or write an entry. Your entries are saved in this browser on this device.</p>
+      <input type="date" id="journalDate">
+      <textarea id="journalEntry" style="min-height:230px" placeholder="What spoke to me? What did it awaken? What question am I carrying?"></textarea>
+      <button class="action" id="exportButton">Export my journal</button>
+      <p class="small" id="journalStatus"></p>
+    </div>
+  </section>
+
+  <section id="roadmap" class="hidden">
+    <div class="card">
+      <div class="eyebrow">Gemara Berachos</div>
+      <h2>Daf 5 through Daf 64</h2>
+      <p class="small">Four dapim per week: three full dapim, then the two amudim of the fourth daf. Fifteen weeks of learning, followed by time for review and catch-up.</p>
+      <div id="roadmapList"></div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">The other two pillars</div>
+      <h2>Tanya & Breslov</h2>
+      <p><b>Tanya:</b> Join the daily cycle from Perek 4. Follow the community's daily assignment rather than racing ahead.</p>
+      <p><b>Breslov:</b> Bring one teaching, one idea, or a little hisbodedus into the day. Let it meet the Gemara and Tanya in your actual life.</p>
+    </div>
+  </section>
+</main>
+
+<footer>בית המדרש · Learn. Connect. Become.</footer>
+
+<script>
+const START = new Date(2026, 11, 13);
+const PESACH = new Date(2027, 3, 21);
+const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Shabbos"];
+const KEY = "beisHamidrash_v1";
+let store = {};
+try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch(e) { store = {}; }
+
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(store));
+}
+function dateKey(date) {
+  return date.getFullYear() + "-" +
+    String(date.getMonth()+1).padStart(2,"0") + "-" +
+    String(date.getDate()).padStart(2,"0");
+}
+function getWeek(date) {
+  return Math.floor((date - START) / (7*24*60*60*1000)) + 1;
+}
+function getGemara(week, day) {
+  if (week < 1 || week > 15 || day > 4) return "";
+  const first = 5 + (week-1)*4;
+  if (day === 0) return "Daf " + first;
+  if (day === 1) return "Daf " + (first+1);
+  if (day === 2) return "Daf " + (first+2);
+  if (day === 3) return "Daf " + (first+3) + "a";
+  if (day === 4) return "Daf " + (first+3) + "b";
+  return "";
+}
+const thoughts = [
+  ["Honesty with Hashem","Can I bring my real self into my relationship with Hashem, without pretending to be somewhere I'm not?"],
+  ["The inner voice","Which voice inside me is speaking today: fear, habit, ego, or something deeper? Can I listen without immediately obeying?"],
+  ["Finding the good","Can I notice one good point in myself or another person today without denying what is difficult?"],
+  ["Prayer","What would I say to Hashem if I didn't need to impress anyone?"],
+  ["Joy","What is one small thing I can appreciate right now, exactly as life is?"],
+  ["Shabbos","What can I put down this week so I can be more present?"],
+  ["Integration","What did this week's learning invite me to practice in ordinary life?"]
+];
+
+function renderDay(day) {
+  const now = new Date();
+  const week = getWeek(now);
+  const label = DAYS[day];
+  document.getElementById("dayTitle").textContent = label + " learning";
+  document.getElementById("dateLabel").textContent =
+    "Current plan week: " + (week >= 1 && week <= 15 ? week : "Review / catch-up");
+  const gemara = getGemara(week, day);
+  document.getElementById("gemaraTitle").textContent =
+    gemara ? "Gemara Berachos · " + gemara : (day === 5 ? "Parsha" : day === 6 ? "Shabbos reflection" : "Review and catch-up");
+  const tasks = document.getElementById("tasks");
+  const dayId = dateKey(now) + "-day" + day;
+  const items = day <= 4
+    ? [
+      ["gemara","Gemara Berachos · " + (gemara || "Review")],
+      ["tanya","Daily Tanya · follow the current cycle"],
+      ["breslov","Breslov · learning or hisbodedus"]
+    ]
+    : day === 5
+    ? [["parsha","Weekly Parsha learning"],["reflection","One idea to bring into Shabbos"]]
+    : [["shabbos","Shabbos reflection"],["gratitude","Notice something beautiful"]];
+
+  tasks.innerHTML = "";
+  items.forEach(([id,text]) => {
+    const checked = !!(store.checks && store.checks[dayId] && store.checks[dayId][id]);
+    const row = document.createElement("label");
+    row.className = "task" + (checked ? " done" : "");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.checked = checked;
+    const span = document.createElement("span");
+    span.textContent = text;
+    box.addEventListener("change", () => {
+      if (!store.checks) store.checks = {};
+      if (!store.checks[dayId]) store.checks[dayId] = {};
+      store.checks[dayId][id] = box.checked;
+      save();
+      row.classList.toggle("done",box.checked);
+      updateProgress();
+    });
+    row.append(box,span);
+    tasks.appendChild(row);
+  });
+
+  const thought = thoughts[day];
+  document.getElementById("reflectionTitle").textContent = thought[0];
+  document.getElementById("reflectionText").textContent = thought[1];
+
+  const note = document.getElementById("dailyNote");
+  note.value = (store.dailyNotes && store.dailyNotes[dayId]) || "";
+  note.oninput = () => {
+    if (!store.dailyNotes) store.dailyNotes = {};
+    store.dailyNotes[dayId] = note.value;
+    save();
+    document.getElementById("saveStatus").textContent = "Saved.";
+  };
+}
+
+document.getElementById("daySelect").addEventListener("change", e => renderDay(Number(e.target.value)));
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ["daily","weekly","journal","roadmap"].forEach(id =>
+      document.getElementById(id).classList.toggle("hidden", id !== btn.dataset.tab)
+    );
+  });
+});
+
+function updateProgress() {
+  let done = 0;
+  if (store.checks) Object.values(store.checks).forEach(day => {
+    if (day.gemara) done++;
+  });
+  const pct = Math.min(100,done/75*100);
+  document.getElementById("overallBar").style.width = pct + "%";
+  document.getElementById("overallText").textContent =
+    done + " of 75 planned Gemara sessions completed";
+}
+
+function buildRoadmap() {
+  const list = document.getElementById("roadmapList");
+  for (let w=1; w<=15; w++) {
+    const first = 5+(w-1)*4;
+    const last = first+3;
+    const row = document.createElement("div");
+    row.className = "week-row";
+    const left = document.createElement("span");
+    left.textContent = "Week " + w;
+    const right = document.createElement("span");
+    right.textContent = "Daf " + first + "–" + last;
+    row.append(left,right);
+    list.appendChild(row);
+  }
+  const row = document.createElement("div");
+  row.className = "week-row";
+  row.innerHTML = "<b>After Week 15</b><span>Review · catch-up · siyum</span>";
+  list.appendChild(row);
+}
+
+const weeklyQuestions = [
+  "What did I discover about Hashem this week?",
+  "What did I discover about myself?",
+  "Where did Gemara, Tanya and Breslov meet?",
+  "What am I ready to let go of?",
+  "What do I want to bring into next week?",
+  "Something beautiful from this week."
+];
+const weeklyDiv = document.getElementById("weeklyPrompts");
+weeklyQuestions.forEach((q,i) => {
+  const label = document.createElement("div");
+  label.className = "journal-label";
+  label.textContent = q;
+  const area = document.createElement("textarea");
+  area.placeholder = "Write freely...";
+  const k = "weekly-" + getWeek(new Date()) + "-" + i;
+  area.value = (store.weekly && store.weekly[k]) || "";
+  area.addEventListener("input", () => {
+    if (!store.weekly) store.weekly = {};
+    store.weekly[k] = area.value;
+    save();
+  });
+  weeklyDiv.append(label,area);
+});
+
+const journalDate = document.getElementById("journalDate");
+const journalEntry = document.getElementById("journalEntry");
+journalDate.value = dateKey(new Date());
+function loadJournal() {
+  journalEntry.value = (store.journal && store.journal[journalDate.value]) || "";
+}
+journalDate.addEventListener("change",loadJournal);
+journalEntry.addEventListener("input",() => {
+  if (!store.journal) store.journal = {};
+  store.journal[journalDate.value] = journalEntry.value;
+  save();
+  document.getElementById("journalStatus").textContent = "Saved automatically.";
+});
+document.getElementById("exportButton").addEventListener("click",() => {
+  const content = Object.entries(store.journal || {})
+    .sort(([a],[b]) => a.localeCompare(b))
+    .map(([date,note]) => date + "\n" + note + "\n\n")
+    .join("");
+  const blob = new Blob([content || "No journal entries yet."],{type:"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "my-beis-hamidrash-journal.txt"; a.click();
+  URL.revokeObjectURL(url);
+});
+
+const daysLeft = Math.ceil((PESACH-new Date())/(1000*60*60*24));
+document.getElementById("countdown").textContent =
+  daysLeft > 0 ? daysLeft + " days until Pesach 2027" : "Pesach 2027";
+buildRoadmap();
+updateProgress();
+loadJournal();
+renderDay(new Date().getDay());
+</script>
+</body>
+</html>
